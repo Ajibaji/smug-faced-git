@@ -282,7 +282,8 @@ fi
       --bind 'ctrl-t:transform:[[ ! $FZF_PROMPT =~ Files ]] &&
           echo "change-prompt(Files> )+reload(fd ${*:-})" ||
           echo "change-prompt(Directories> )+reload(fd --type directory)"' \
-      --preview '[[ $FZF_PROMPT =~ Files ]] && bat {} || tree -C {}'
+      --bind "alt-enter:become:[[ -d {} ]] && nvim --cmd 'cd {}' || nvim {}" \
+      --preview "[[ -f {} ]] && bat {} || tree -C {}"
     get-current-theme
   }
 
