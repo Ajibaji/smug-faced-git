@@ -218,7 +218,7 @@ return {
         cycle = true,
         --- Use the default layout or vertical if the window is too narrow
         preset = function()
-          return vim.o.columns >= 120 and 'default' or 'vertical'
+          return vim.o.columns >= 160 and 'default' or 'vertical'
         end,
       },
       layouts = {
@@ -242,11 +242,15 @@ return {
       },
       previewers = {
         diff = {
-          builtin = false, -- use Neovim for previewing diffs (true) or use an external tool (false)
-          cmd = { 'delta' }, -- example to show a diff with delta
+          style = 'fancy',
+          wo = {
+            breakindent = true,
+            wrap = true,
+            linebreak = true,
+            showbreak = '',
+          },
         },
         git = {
-          builtin = false, -- use Neovim for previewing git output (true) or use git (false)
           args = {}, -- additional arguments passed to the git command. Useful to set pager options usin `-c ...`
         },
         file = {
@@ -357,6 +361,12 @@ return {
           finder = 'grep',
           regex = true,
           format = 'file',
+          formatters = {
+            file = {
+              truncate = 'left',
+              min_width = 20,
+            },
+          },
           show_empty = true,
           live = true, -- live grep by default
           supports_live = true,
@@ -372,6 +382,11 @@ return {
             '__pycache__',
             '.DS_Store',
           },
+          win = {
+            list = {
+              text = "jeffffffffffffffffff",
+            }
+          }
         },
         projects = {
           finder = 'recent_projects',
