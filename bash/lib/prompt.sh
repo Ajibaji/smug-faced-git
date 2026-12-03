@@ -3,7 +3,7 @@
 #  - custom prompt definition
 # =======================================================================================
 
-prompt_symbol='    $_'
+prompt_symbol='    $'
 prompt_venv_symbol="☁ "
 large_font_prefix=""
 large_font_suffix=""
