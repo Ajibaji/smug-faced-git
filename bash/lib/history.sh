@@ -49,6 +49,14 @@ shell_history_search() {
   local SQL_CMD="sqlite3 -ascii -separator '$separator' $HISTDB '$sql_query WHERE command LIKE "
   local order_by="ORDER BY command_id desc"
   local ascii_format="tr '\036' '\000'"
+  local preview_query="sqlite3 -line $HISTDB \"SELECT \
+           cwd as dir, \
+           datetime(started, char(117,110,105,120,101,112,111,99,104)) as date, \
+           (ended - started) as time_taken, \
+           return as exit_code, \
+           command \
+         FROM command \
+         WHERE command_id="
   local initial_query="${READLINE_LINE:-}"
   initial_query="$(echo $initial_query | sed -e "s/ /\\\ /g")"
   local selected=$(sqlite3 $HISTDB \
@@ -58,25 +66,41 @@ shell_history_search() {
     fzf \
       --read0 --disabled --wrap-sign='' --gap \
       --query "$initial_query" \
+      --input-label ' cd [CTRL-C]    accept [CR]    point-in-time [ALT-CR] ' \
       --bind "start:reload:$SQL_CMD\"%{q}%\" $order_by' | $ascii_format" \
       --bind "change:reload:$SQL_CMD\"%{q}%\" $order_by' | $ascii_format" \
-      --bind "alt-enter:become(echo -e '0 NOREADLINE sqlite3 $HISTDB \"SELECT cwd FROM command WHERE command_id={1}\"')" \
-      --input-label ' accept [ENTER]    cd [ALT+ENTER] ' \
+      --bind "ctrl-c:become(echo -e '0 NOREADLINE sqlite3 $HISTDB \"SELECT cwd FROM command WHERE command_id={1}\"')" \
+      --bind "alt-enter:execute:sqlite3 $HISTDB -ascii -separator '   ' \"WITH startTime AS (
+              SELECT started FROM command WHERE command_id={1}
+            ),
+            win AS (
+              SELECT command.command_id, command.command,
+                     ROW_NUMBER() OVER (ORDER BY command.started DESC, command.command_id DESC) AS pos
+              FROM command, startTime
+              WHERE command.started BETWEEN (startTime.started - 86400) AND (startTime.started + 86400)
+            )
+            SELECT command_id,
+                   (SELECT pos FROM win WHERE command_id={1}) AS target_pos,
+                   command
+            FROM win ORDER BY pos;\" |
+            tr '\036' '\000' |
+            fzf --sync --read0 --delimiter='   ' --with-nth=3.. --no-sort --scroll-off=999 --gap \
+              --border --padding 1,1 \
+              --border-label ' Point In Time ' \
+              --bind \"load:transform:echo pos\(\{2}\)\" \
+              --bind \"enter:become:echo \{3..} > /tmp/passfzfarg ; [[ -f '/tmp/passfzfarg' ]] && kill -1 $BASHPID > /dev/null 2>&1\" \
+              --preview-window 'bottom,10,wrap' \
+              --preview '$preview_query\{1}\"'" \
       --preview-window 'bottom,10,wrap' \
-      --preview "sqlite3 \
-        -line \
-        $HISTDB \
-        'SELECT
-           cwd as dir,
-           datetime(started, \"unixepoch\") as date,
-           (ended - started) as time_taken,
-           return as exit_code,
-           command 
-         FROM command
-         WHERE command_id=\"{1}\"'" | \
+      --preview "$preview_query{1}\"" | \
     cut -f 2- -d ' ' | \
     sed 's/^[[:space:]]*//'
   )
+  if [[ -f "/tmp/passfzfarg" ]]; then
+    selected=$(</tmp/passfzfarg)
+    rm /tmp/passfzfarg
+  fi
+
   if [[ "$(echo $selected | cut -d ' ' -f 1)" == "NOREADLINE" ]]; then
     local cd_sql_query="$(echo "$selected" | cut -d ' ' -f 2-)"
     local cd_path="$(eval "$cd_sql_query")"
