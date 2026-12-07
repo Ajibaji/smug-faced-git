@@ -79,3 +79,5 @@
 
 ["tree-sitter/tree-sitter"]
 asset_filters = [ "tree-sitter-cli" ]
+
+["tursodatabase/turso"]
