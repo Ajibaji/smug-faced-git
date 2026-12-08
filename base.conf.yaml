@@ -22,8 +22,10 @@
     ~/.config/gram: gram
     ~/.config/helix: helix
     ~/.config/herdr: herdr
+    ~/.config/homebrew: homebrew
     ~/.config/karabiner: karabiner
     ~/.config/kitty: kitty
+    ~/.config/linearmouse: linearmouse
     ~/.config/lazygit: lazygit
     ~/.config/lsd: lsd
     ~/.config/MacOS: MacOS
@@ -34,6 +36,7 @@
     ~/.config/nvim: nvim
     ~/.config/powershell: powershell
     ~/.config/raycast: raycast
+    ~/.config/rex: rex
     ~/.config/schema-ado-pipelines-custom.json: schema-ado-pipelines-custom.json
     ~/.config/shell: shell
     ~/.config/sketchybar: sketchybar

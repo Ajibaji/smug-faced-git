@@ -1,0 +1,23 @@
+-- Herdr (~/.config/herdr/config.toml), prefix ctrl+b
+rex.bind("ctrl+b>z", "pane.zoom")
+rex.mode("resize", { exclusive = true })
+rex.bind("resize/enter", "client.mode.exit")
+rex.bind("resize/escape", "client.mode.exit")
+rex.bind("ctrl+b>r", "client.mode.enter", { name = "resize" })
+rex.bind("resize/left", "pane.resize", { direction = "left" })
+rex.bind("resize/down", "pane.resize", { direction = "down" })
+rex.bind("resize/up", "pane.resize", { direction = "up" })
+rex.bind("resize/right", "pane.resize", { direction = "right" })
+rex.bind("ctrl+b>,", "client.settings")
+
+-- kitty (~/.config/kitty/kitty.conf), kitty_mod = cmd; wins over Ghostty on shared keys
+rex.bind("cmd+enter", "pane.split", { direction = "right" })
+rex.bind("shift+cmd+enter", "pane.split", { direction = "down" })
+rex.bind("cmd+.", "pane.focus_next")
+rex.bind("cmd+,", "pane.focus_previous")
+rex.bind("cmd+right", "client.tab.next")
+rex.bind("cmd+left", "client.tab.previous")
+rex.bind("shift+cmd+w", "pane.close")
+rex.bind("cmd+w", "client.tab.close")
+rex.bind("shift+cmd+right", "client.tab.move", { direction = "forward" })
+rex.bind("shift+cmd+left", "client.tab.move", { direction = "backward" })
