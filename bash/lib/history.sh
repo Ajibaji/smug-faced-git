@@ -42,10 +42,7 @@ precmd_bash_history_sqlite() {
 
 shell_history_search() {
   [[ "$CURRENT_THEME" = "DARK" ]] && export column_colour=0
-  export id_column_colour=${column_colour:-7}
-  export sql_query="SELECT COALESCE(command_id, '') || '   ' || COALESCE(command, '') || char(0) FROM command"
   export SQL_CMD="tursodb --experimental-multiprocess-wal -q -m list $HISTDB"
-  local order_by="ORDER BY command_id desc"
   local initial_query="${READLINE_LINE:-}"
 
   preview_cmd() {
@@ -61,7 +58,12 @@ shell_history_search() {
   }
 
   search_by_cmd() {
-      $SQL_CMD "${sql_query} WHERE command LIKE '%$@%' ${order_by}" | sed -z 's/\n$//'
+      $SQL_CMD \
+        "SELECT COALESCE(command_id, '') || '   ' || COALESCE(command, '') || char(0)
+         FROM command
+         WHERE command LIKE '%$@%'
+         ORDER BY started DESC" | \
+      sed -z 's/\n$//'
   }
 
   change_dir() {
@@ -99,7 +101,7 @@ shell_history_search() {
   export -f preview_cmd
 
   local selected
-  fzf --read0 --disabled --delimiter='   ' --with-nth=2.. --wrap-sign='' --gap \
+  fzf --read0 --disabled --delimiter='   ' --with-nth=2.. --no-sort --wrap-sign='' --gap \
     --input-label ' cd [CTRL-C]    accept [CR]    point-in-time [ALT-CR] ' \
     --query "$initial_query" \
     --bind "start:reload:search_by_cmd {q}" \
@@ -114,8 +116,6 @@ shell_history_search() {
   unset -f point_in_time
   unset -f change_dir
   unset -f preview_cmd
-  unset id_column_colour
-  unset sql_query
   unset SQL_CMD
 
   if [[ -f "/tmp/passfzfarg" ]]; then
